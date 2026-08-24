@@ -1,12 +1,9 @@
 """Income percentages by activity update handler."""
 
 import json
-import re
-from datetime import datetime
-from typing import Any, Dict
 
 from forms.base import FormHandler
-from utils import AnimatedWaitContext
+from utils import AnimatedWaitContext, paraguay_today, paraguay_previous_year
 
 
 class PorcentajesHandler(FormHandler):
@@ -51,10 +48,9 @@ class PorcentajesHandler(FormHandler):
         # Extract general data
         general = recover.get('generales', {})
 
-        # Current date
-        now = datetime.now()
-        current_date = now.strftime('%d/%m/%Y')
-        year = now.strftime('%Y')
+        current_date = paraguay_today()
+        # DNIT asks for income split in the previous calendar year.
+        year = paraguay_previous_year()
 
         # Build data dictionary
         captura = {
@@ -67,7 +63,9 @@ class PorcentajesHandler(FormHandler):
             'operacionesMesCierreHistorico': general.get('operacionesMesCierreHistorico'),
             'nombreCompleto': general.get('nombreCompleto', ''),
             'generalesNombreCompleto': general.get('generalesNombreCompleto', ''),
-            'edicionPorcentajes': general.get('edicionPorcentajes', ''),
+            # Registro sets edicionDomicilio='S' so the change is applied.
+            # Recovered edicionPorcentajes is often 'N', which saves a no-op.
+            'edicionPorcentajes': 'S',
             'generalesPorcentajesActividadesAnho': year,
             'generalesPorcentajesActividadesAnho_': year,
             # Empty phone fields
@@ -133,15 +131,10 @@ class PorcentajesHandler(FormHandler):
             self.send_message('Error', 'Could not find document controller')
             return False
 
-        # Parse document string - format: vm.init('ID,...', ...)
-        match = re.search(r"'([^']+)'", ng_init)
-        if not match:
+        document_id = self.parse_document_id(ng_init)
+        if not document_id:
             self.send_message('Error', 'Could not parse document ID')
             return False
-
-        document_string = match.group(1)
-        # Remove trailing comma if present
-        document_id = document_string.rstrip(',')
 
         # Accept document
         accept_data = {'id': document_id}
@@ -153,13 +146,17 @@ class PorcentajesHandler(FormHandler):
 
         try:
             accept_result = json.loads(accept_response)
-            # Follow final redirect
-            final_url = accept_result.get('url', '')
-            if final_url:
-                with AnimatedWaitContext('Finalizing document', self.config.is_verbose):
-                    self.http.get(f'{self.url_base}/{final_url}')
         except json.JSONDecodeError:
-            pass  # Continue anyway
+            self.send_message('Error', 'Invalid response when confirming document')
+            return False
+
+        final_url = accept_result.get('url', '')
+        if not final_url:
+            self.send_message('Error', 'Document confirmation did not return a redirect')
+            return False
+
+        with AnimatedWaitContext('Finalizing document', self.config.is_verbose):
+            self.http.get(f'{self.url_base}/{final_url}')
 
         self.send_message('Success!', 'Info on the percentage of income from economic activity updated successfully!')
         return True

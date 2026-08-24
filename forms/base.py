@@ -98,6 +98,15 @@ class FormHandler(ABC):
         parser.feed(html)
         return parser.ng_init_value
 
+    @staticmethod
+    def parse_document_id(ng_init: str) -> Optional[str]:
+        """Parse document id from vm.init('ID,...', ...) like bash ${var%,*}."""
+        match = re.search(r"'([^']+)'", ng_init)
+        if not match:
+            return None
+        document_string = match.group(1)
+        return document_string.rsplit(',', 1)[0] if ',' in document_string else document_string.rstrip(',')
+
     def contains_text(self, html: str, text: str) -> bool:
         """Check if HTML contains specific text."""
         return text in html

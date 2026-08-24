@@ -24,7 +24,7 @@ class HTTPClient:
         user_agents_file: Path,
         verify_ssl: bool = False,
         verbose: bool = False,
-        debug: bool = False
+        debug: bool = False,
     ):
         self.cookies_file = cookies_file
         self.user_agents_file = user_agents_file
@@ -90,7 +90,6 @@ class HTTPClient:
             if self.verbose:
                 print(f'Warning: Could not save cookies: {e}')
 
-
     def _make_request(
         self,
         url: str,
@@ -145,8 +144,7 @@ class HTTPClient:
             if self.verbose:
                 print(f'HTTP Error {e.code}: {e.reason}')
             try:
-                content = e.read().decode('utf-8', errors='replace')
-                return content
+                return e.read().decode('utf-8', errors='replace')
             except Exception:
                 raise
         except urllib.error.URLError as e:
@@ -174,12 +172,17 @@ class HTTPClient:
         headers: Optional[dict] = None
     ) -> str:
         """Make a POST request with JSON data."""
-        json_headers = {'Content-Type': 'application/json'}
+        # wget uses Content-Type:application/json and Accept: */*.
+        # Sending Accept: text/html makes guardar return an HTML page instead of JSON.
+        json_headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json, text/plain, */*',
+        }
         if headers:
             json_headers.update(headers)
 
         if isinstance(data, dict):
-            json_data = json.dumps(data)
+            json_data = json.dumps(data, separators=(',', ':'))
         else:
             json_data = data
 

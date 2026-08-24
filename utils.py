@@ -3,7 +3,11 @@
 import random
 import threading
 import time
+from datetime import datetime
 from typing import Optional, TypeVar
+from zoneinfo import ZoneInfo
+
+PARAGUAY_TZ = ZoneInfo('America/Asuncion')
 
 
 T = TypeVar('T')
@@ -75,3 +79,18 @@ def send_message(notifier, title: str, message: str, message_prefix: str = '') -
     print(f'{title} - {message}')
     full_message = f'{message_prefix}{message}'
     notifier.send(title, full_message)
+
+
+def paraguay_today() -> str:
+    """Today's date in Paraguay (dd/MM/yyyy), matching Marangatu system date."""
+    return datetime.now(PARAGUAY_TZ).strftime('%d/%m/%Y')
+
+
+def paraguay_year() -> str:
+    """Current calendar year in Paraguay."""
+    return datetime.now(PARAGUAY_TZ).strftime('%Y')
+
+
+def paraguay_previous_year() -> str:
+    """Previous calendar year in Paraguay (income-percentage reporting year)."""
+    return str(int(paraguay_year()) - 1)

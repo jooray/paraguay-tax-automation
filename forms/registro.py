@@ -1,12 +1,9 @@
 """Taxpayer registration update handler."""
 
 import json
-import re
-from datetime import datetime
-from typing import Any, Dict
 
 from forms.base import FormHandler
-from utils import AnimatedWaitContext
+from utils import AnimatedWaitContext, paraguay_today
 
 
 class RegistroHandler(FormHandler):
@@ -53,10 +50,7 @@ class RegistroHandler(FormHandler):
         general = recover.get('generales', {})
         domicil = recover.get('domicilio', {})
 
-        # Current date
-        now = datetime.now()
-        current_date = now.strftime('%d/%m/%Y')
-        year = now.strftime('%Y')
+        current_date = paraguay_today()
 
         # Build sub_data dictionary
         sub_data = {
@@ -197,15 +191,10 @@ class RegistroHandler(FormHandler):
             self.send_message('Error', 'Could not find document controller')
             return False
 
-        # Parse document string - format: vm.init('ID,...', ...)
-        match = re.search(r"'([^']+)'", ng_init)
-        if not match:
+        document_id = self.parse_document_id(ng_init)
+        if not document_id:
             self.send_message('Error', 'Could not parse document ID')
             return False
-
-        document_string = match.group(1)
-        # Remove trailing comma if present
-        document_id = document_string.rstrip(',')
 
         # Accept document
         accept_data = {'id': document_id}
