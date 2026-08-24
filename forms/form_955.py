@@ -27,7 +27,7 @@ class Form955Handler(FormHandler):
             True if successful, False otherwise
         """
         period = period_or_link
-        with AnimatedWaitContext('Preparing receipt management', self.config.is_verbose):
+        with AnimatedWaitContext('Preparing receipt management', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             # Get receipt management menu URL
             receipt_url = self.get_menu_url(self.FORM_AFFIDAVIT)
             if not receipt_url:
@@ -41,18 +41,19 @@ class Form955Handler(FormHandler):
             return False
 
         # Get operations list
-        with AnimatedWaitContext('Getting access to receipt forms', self.config.is_verbose):
+        with AnimatedWaitContext('Getting access to receipt forms', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             operations_data = {'ruc': self.cedula}
             token_operations = self.encrypt_token(operations_data)
 
-        with AnimatedWaitContext('Fetching receipt operations', self.config.is_verbose):
+        with AnimatedWaitContext('Fetching receipt operations', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             operations_response = self.http.get(
                 f'{self.url_base}/{self.METHOD_OPERATIONS}?t3={token_operations}'
             )
 
         try:
             operations = json.loads(operations_response)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            self.debug_error_detail('Invalid JSON when getting receipt operations', e, operations_response)
             self.send_message('Error', 'Invalid response when getting operations')
             return False
 
@@ -68,7 +69,7 @@ class Form955Handler(FormHandler):
             return False
 
         # Load receipt forms page
-        with AnimatedWaitContext('Retrieving receipt forms', self.config.is_verbose):
+        with AnimatedWaitContext('Retrieving receipt forms', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             receipt_forms = self.http.get(f'{self.url_base}/{confirm_url}')
 
         if not self.contains_text(receipt_forms, 'Registro de Comprobantes - Presentación de Talón'):
@@ -76,28 +77,26 @@ class Form955Handler(FormHandler):
             return False
 
         # Submit the talon
-        with AnimatedWaitContext(f'Sending tax form {self.FORM}', self.config.is_verbose):
+        with AnimatedWaitContext(f'Sending tax form {self.FORM}', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             talon_data = {
                 'periodo': int(period),
                 'formulario': int(self.FORM)
             }
             token_talon = self.encrypt_token(talon_data)
 
-        with AnimatedWaitContext('Submitting receipt form', self.config.is_verbose):
-            process_response = self.http.post_json(
-                f'{self.url_base}/{self.METHOD_TALON}?t3={token_talon}',
-                {}
-            )
+        with AnimatedWaitContext('Submitting receipt form', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
+            process_response = self.http.get(f'{self.url_base}/{self.METHOD_TALON}?t3={token_talon}')
 
         try:
             result = json.loads(process_response)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            self.debug_error_detail(f'Invalid JSON when filing receipt form {self.FORM}', e, process_response)
             self.send_message('Error', f'Filing receipt form {self.FORM}')
             return False
 
         status = result.get('exito')
 
-        if status is None:
+        if status is not True:
             self.send_message('Error', f'Filing receipt form {self.FORM}')
             return False
 

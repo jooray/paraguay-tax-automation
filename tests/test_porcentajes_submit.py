@@ -37,7 +37,12 @@ RECOVER = {
 
 class TestPorcentajesSubmit(unittest.TestCase):
     def _handler(self, http):
-        config = SimpleNamespace(is_verbose=False, message_prefix='')
+        config = SimpleNamespace(
+            is_verbose=False,
+            is_debug=False,
+            mockup_mode=False,
+            message_prefix='',
+        )
         notifier = MagicMock()
         return PorcentajesHandler(
             http_client=http,

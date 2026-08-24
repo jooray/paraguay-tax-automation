@@ -25,7 +25,7 @@ class PorcentajesHandler(FormHandler):
             True if successful, False otherwise
         """
         link = period_or_link
-        with AnimatedWaitContext('Retrieving taxpayer data', self.config.is_verbose):
+        with AnimatedWaitContext('Retrieving taxpayer data', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             taxpayer_page = self.http.get(f'{self.url_host}{link}')
 
         if not self.contains_text(taxpayer_page, 'Porcentajes de Ingreso por Actividades Económicas'):
@@ -36,12 +36,13 @@ class PorcentajesHandler(FormHandler):
         recover_data = {'ruc': self.cedula, 'categoria': 'PORCENTAJES_ACTIVIDAD'}
         token_recover = self.encrypt_token(recover_data)
 
-        with AnimatedWaitContext('Retrieving form data', self.config.is_verbose):
+        with AnimatedWaitContext('Retrieving form data', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             recover_response = self.http.get(f'{self.url_base}/{self.METHOD_RECOVER}?t3={token_recover}')
 
         try:
             recover = json.loads(recover_response)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            self.debug_error_detail('Invalid JSON when recovering percentage data', e, recover_response)
             self.send_message('Error', 'Invalid response when recovering data')
             return False
 
@@ -96,12 +97,13 @@ class PorcentajesHandler(FormHandler):
         #     return False
 
         # Save data
-        with AnimatedWaitContext('Saving percentage data', self.config.is_verbose):
+        with AnimatedWaitContext('Saving percentage data', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             save_response = self.http.post_json(f'{self.url_base}/{self.METHOD_SAVE}', save_data)
 
         try:
             save_result = json.loads(save_response)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError as e:
+            self.debug_error_detail('Invalid JSON when saving percentage data', e, save_response)
             self.send_message('Error', 'Invalid response when saving data')
             return False
 
@@ -118,7 +120,7 @@ class PorcentajesHandler(FormHandler):
 
         # Follow redirect to document
         redirect_url = save_result.get('url', '')
-        with AnimatedWaitContext('Redirecting to document', self.config.is_verbose):
+        with AnimatedWaitContext('Redirecting to document', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             redirect_page = self.http.get(f'{self.url_base}/{redirect_url}')
 
         if not self.contains_text(redirect_page, 'Enviar Solicitud'):
@@ -138,7 +140,7 @@ class PorcentajesHandler(FormHandler):
 
         # Accept document
         accept_data = {'id': document_id}
-        with AnimatedWaitContext('Confirming document', self.config.is_verbose):
+        with AnimatedWaitContext('Confirming document', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             accept_response = self.http.post_json(
                 f'{self.url_base}/{self.METHOD_ACCEPT_DOCUMENT}',
                 accept_data
@@ -155,7 +157,7 @@ class PorcentajesHandler(FormHandler):
             self.send_message('Error', 'Document confirmation did not return a redirect')
             return False
 
-        with AnimatedWaitContext('Finalizing document', self.config.is_verbose):
+        with AnimatedWaitContext('Finalizing document', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             self.http.get(f'{self.url_base}/{final_url}')
 
         self.send_message('Success!', 'Info on the percentage of income from economic activity updated successfully!')

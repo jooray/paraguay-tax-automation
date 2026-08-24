@@ -28,7 +28,7 @@ class Form211Handler(FormHandler):
             True if successful, False otherwise
         """
         period = period_or_link
-        with AnimatedWaitContext('Preparing tax form', self.config.is_verbose):
+        with AnimatedWaitContext('Preparing tax form', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             # Get taxpayer menu URL
             taxpayer_url = self.get_menu_url(self.FORM_AFFIDAVIT)
             if not taxpayer_url:
@@ -42,7 +42,7 @@ class Form211Handler(FormHandler):
             return False
 
         # Get permission to create form
-        with AnimatedWaitContext('Retrieving tax form', self.config.is_verbose):
+        with AnimatedWaitContext('Retrieving tax form', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             permit_data = {
                 'ruc': self.cedula,
                 'dv': self.dv,
@@ -56,7 +56,8 @@ class Form211Handler(FormHandler):
 
             try:
                 permit = json.loads(permit_response)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as e:
+                self.debug_error_detail('Invalid JSON when checking form permission', e, permit_response)
                 self.send_message('Error', 'Invalid response when checking form permission')
                 return False
 
@@ -78,7 +79,7 @@ class Form211Handler(FormHandler):
         # Build form data from inputs
         form_data: Dict[str, Any] = {'_cyp': cyp}
 
-        with AnimatedWaitContext('Please wait! Processing tax form data', self.config.is_verbose):
+        with AnimatedWaitContext('Please wait! Processing tax form data', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             for inp in inputs:
                 name = inp.get('name', '')
                 value = inp.get('value', '')
@@ -91,8 +92,8 @@ class Form211Handler(FormHandler):
                 if not name:
                     continue
 
-                # Skip certain fields
-                if name in ('C2', 'C3'):
+                # Skip certain fields (including _cyp which is always from URL, not form input)
+                if name in ('C2', 'C3', '_cyp'):
                     continue
 
                 # Handle special cases
@@ -110,14 +111,15 @@ class Form211Handler(FormHandler):
                     form_data[name] = value
 
         # Submit the form
-        with AnimatedWaitContext('Sending tax form', self.config.is_verbose):
+        with AnimatedWaitContext('Sending tax form', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
             # Remove spaces from JSON (matching Bash behavior)
             json_data = json.dumps(form_data, separators=(',', ':'))
             final_response = self.http.post_json(f'{self.url_base}/{self.METHOD_PRESENTAR}', json_data)
 
             try:
                 final = json.loads(final_response)
-            except json.JSONDecodeError:
+            except json.JSONDecodeError as e:
+                self.debug_error_detail('Invalid JSON when filing VAT', e, final_response)
                 self.send_message('Error', 'Invalid response when filing VAT')
                 return False
 
