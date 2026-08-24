@@ -62,7 +62,7 @@ python -m pytest tests/ -k "success" -v
 
 - **test_form_211.py** - Unit tests for Form211Handler (VAT form filing)
 - **test_form_955.py** - Unit tests for Form955Handler (Receipt management form filing)
-- **test_integration_mockup.py** - Integration tests using real `__mockup__` files (Form 211 & 955)
+- **test_integration_mockup.py** - Integration tests using real `__mockup__` files (Form 211, 955, registro, porcentajes)
 - **test_registro.py** - Unit tests for RegistroHandler (Taxpayer registration profile updates)
 - **test_porcentajes.py** - Unit tests for PorcentajesHandler (Activity income percentages updates)
 

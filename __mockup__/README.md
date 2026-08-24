@@ -30,8 +30,20 @@ __mockup__/eset/perfil/vencimientos.json
 __mockup__/
 ├── README.md
 └── eset/
-    └── perfil/
-        └── vencimientos.json  ← Maps to /eset/perfil/vencimientos
+    ├── perfil/
+    │   ├── vencimientos.json
+    │   └── informacionControlesPerfil.json  ← pending profile updates
+    ├── actualizacion/
+    │   ├── editar_contribuyente.do.html
+    │   ├── editar_porcentajes.do.html
+    │   ├── recuperar.json
+    │   ├── verificarPaso.json
+    │   ├── verificar.json
+    │   └── guardar.json
+    └── ru/documento/archivos/
+        ├── index.html
+        ├── aceptarDocumento.json
+        └── finalizado.html
 ```
 
 ### Extension Priority

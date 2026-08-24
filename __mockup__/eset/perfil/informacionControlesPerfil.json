@@ -5,7 +5,16 @@
   "bloquearMenu": false,
   "textoMensaje": null,
   "textoAlerta": null,
-  "vinculos": [],
+  "vinculos": [
+    {
+      "texto": "Registro de Contribuyentes",
+      "url": "/eset/actualizacion/editar_contribuyente.do?_cyp=test"
+    },
+    {
+      "texto": "Porcentajes Actividades",
+      "url": "/eset/actualizacion/editar_porcentajes.do?_cyp=test"
+    }
+  ],
   "controles": [],
-  "debeActualizar": false
+  "debeActualizar": true
 }

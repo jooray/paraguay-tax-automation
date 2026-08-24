@@ -1,0 +1,42 @@
+{
+  "generales": {
+    "ruc": "8765432",
+    "dv": "6",
+    "razonSocial": "DOE JOHN",
+    "nombreCompleto": "DOE JOHN",
+    "generalesNombreCompleto": "DOE JOHN",
+    "generalesNombres": "JOHN",
+    "generalesApellido01": "DOE",
+    "generalesTipoDocumento": "CEDULA",
+    "generalesPaisDocumento": "PY",
+    "generalesFechaNacimiento": "01/01/1980",
+    "generalesCorreo01": "john.doe@example.com",
+    "generalesEstado": "ACTIVO",
+    "generalesRegional": 1,
+    "generalesRegionalTexto": "CENTRAL",
+    "generalesCiudadanoActualizado": "S",
+    "ley285": "N",
+    "declaraInternet": "S",
+    "operacionesFechaInicio": "01/01/2020",
+    "operacionesMesCierreHistorico": 12,
+    "operacionesImportador": "N",
+    "operacionesExportador": "N",
+    "operacionesFuncionarios": 0
+  },
+  "domicilio": {
+    "domicilioTipoVia": "CALLE",
+    "domicilioNombreVia": "TEST",
+    "domicilioNumeroPuerta": "123",
+    "domicilioTipoInmueble": "CASA",
+    "domicilioReferencias": "ESQUINA",
+    "domicilioCelular01Prefijo": "0981",
+    "domicilioCelular01Sufijo": "123456",
+    "domicilioDepartamento_": "CAPITAL",
+    "domicilioDistrito_": "ASUNCION",
+    "domicilioBarrio_": "CENTRO",
+    "domicilioBarrio": 1,
+    "domicilioLocalidad": 1,
+    "domicilioLatitud": "-25.2637",
+    "domicilioLongitud": "-57.5759"
+  }
+}
