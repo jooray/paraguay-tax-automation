@@ -42,7 +42,7 @@ class TestHttpJsonAndDates(unittest.TestCase):
         """guardar returns HTML if Accept is text/html; bash wget uses */* and compact JSON."""
         captured = {}
 
-        def fake_open(req):
+        def fake_open(req, timeout=None):
             captured['accept'] = req.get_header('Accept')
             captured['content_type'] = req.get_header('Content-type')
             captured['body'] = req.data

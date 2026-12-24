@@ -12,6 +12,7 @@ import json
 import re
 import sys
 from datetime import datetime
+from http.client import HTTPException
 from typing import Any, Dict, List, Optional
 
 from captcha_solver import get_captcha_client
@@ -241,6 +242,17 @@ def main() -> int:
         mockup_dir=config.mockup_dir,
     )
 
+    try:
+        return process_taxes(config, http, notifier, send_message)
+    except (OSError, HTTPException) as e:
+        send_message('Error', f'Request failed: {e}. Check the portal to see what has been filed.')
+        return 1
+
+
+def process_taxes(config: Config, http: HTTPClient, notifier, send_message) -> int:
+    """Log in and process pending profile updates and forms. Returns the exit code."""
+    failed = False
+
     # URLs
     URL_BASE = http.URL_BASE
     URL_HOST = http.URL_HOST
@@ -287,7 +299,9 @@ def main() -> int:
     try:
         check_profile = json.loads(check_profile_response)
     except json.JSONDecodeError:
+        send_message('Error', 'Could not parse profile info changes')
         check_profile = {}
+        failed = True
 
     must_update = check_profile.get('debeActualizar', False)
 
@@ -315,10 +329,12 @@ def main() -> int:
                     profile=profile,
                     menu=[]  # Menu not needed for profile updates
                 )
-                handler.process(vinculo_link)
+                if not handler.process(vinculo_link):
+                    failed = True
             else:
                 error = f'Profile data {vinculo_name} requested but not yet implemented. Please update it manually.'
                 send_message('Error', error)
+                failed = True
     else:
         print('No pending profile actions')
 
@@ -329,7 +345,8 @@ def main() -> int:
     try:
         pending_forms = json.loads(pending_response)
     except json.JSONDecodeError:
-        pending_forms = []
+        send_message('Error', 'Could not parse pending forms')
+        return 1
 
     if pending_forms:
         # Get menu items
@@ -363,16 +380,18 @@ def main() -> int:
                         profile=profile,
                         menu=menu
                     )
-                    handler.process(requested_period)
+                    if not handler.process(requested_period):
+                        failed = True
                 else:
                     print('Please wait for the next fiscal period (e.g. next month) to begin.')
             else:
                 error = f'Tax form no. {tax} requested but not yet implemented. Please file it manually.'
                 send_message('Error', error)
+                failed = True
     else:
         print('No pending actions')
 
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':

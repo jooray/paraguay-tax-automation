@@ -206,17 +206,20 @@ class RegistroHandler(FormHandler):
                 accept_data
             )
 
-        accept_result = {}
         try:
             accept_result = json.loads(accept_response)
         except json.JSONDecodeError:
-            pass  # Continue anyway
+            self.send_message('Error', 'Invalid response when confirming document')
+            return False
 
         # Follow final redirect
         final_url = accept_result.get('url', '')
-        if final_url:
-            with AnimatedWaitContext('Finalizing document', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
-                self.http.get(f'{self.url_base}/{final_url}')
+        if not final_url:
+            self.send_message('Error', 'Document confirmation did not return a redirect')
+            return False
+
+        with AnimatedWaitContext('Finalizing document', self.config.is_verbose, self.config.is_debug, self.config.mockup_mode):
+            self.http.get(f'{self.url_base}/{final_url}')
 
         self.send_message('Success!', 'Tax payer info updated successfully!')
         return True

@@ -17,6 +17,7 @@ class HTTPClient:
 
     URL_HOST = 'https://marangatu.set.gov.py'
     URL_BASE = f'{URL_HOST}/eset'
+    TIMEOUT = 60  # seconds
 
     def __init__(
         self,
@@ -196,7 +197,7 @@ class HTTPClient:
                 print(f'DEBUG: Data: {encoded_data[:200]}...' if len(encoded_data) > 200 else f'DEBUG: Data: {encoded_data}')
 
         try:
-            with self.opener.open(req) as response:
+            with self.opener.open(req, timeout=self.TIMEOUT) as response:
                 content = response.read().decode('utf-8', errors='replace')
                 self.save_cookies()
                 return content
