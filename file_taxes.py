@@ -111,7 +111,8 @@ def attempt_captcha_solve(config: Config, http: HTTPClient, url_base: str, url_h
     captcha_solution = None
     if captcha_info['type'] == 'recaptcha_v2':
         captcha_solution = captcha_client.solve_recaptcha_v2(
-            website_url=login_page_url,
+            # Leave out the query string, it contains the username (RUC)
+            website_url=f'{url_host}/eset/login',
             website_key=captcha_info['site_key']
         )
 
